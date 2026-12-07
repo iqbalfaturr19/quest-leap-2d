@@ -1,0 +1,124 @@
+:root {
+  color-scheme: dark;
+  --btn-size: 80px;
+  --round-size: 90px;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  height: 100%;
+  overflow: hidden;
+  background: #0d1418;
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-tap-highlight-color: transparent;
+  overscroll-behavior: none;
+}
+
+#app {
+  position: fixed;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+#stage {
+  display: block;
+  background: #7ec8e3;
+  touch-action: none;
+}
+
+#ui {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.btn {
+  pointer-events: auto;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  border: 2px solid rgba(255, 255, 255, 0.55);
+  border-radius: 18px;
+  background: rgba(18, 36, 44, 0.35);
+  color: rgba(255, 255, 255, 0.9);
+  font-family: inherit;
+  font-size: 22px;
+  font-weight: 700;
+  line-height: 1;
+  text-shadow: 0 2px 0 rgba(0, 0, 0, 0.35);
+  backdrop-filter: blur(2px);
+  transition: background 90ms linear, transform 90ms ease-out;
+}
+
+.btn.is-active {
+  background: rgba(247, 201, 72, 0.55);
+  border-color: rgba(255, 255, 255, 0.9);
+  transform: scale(0.96);
+}
+
+.dpad {
+  position: absolute;
+  left: calc(env(safe-area-inset-left, 0px) + 16px);
+  bottom: calc(env(safe-area-inset-bottom, 0px) + 16px);
+  display: grid;
+  grid-template-columns: repeat(3, var(--btn-size));
+  grid-template-rows: repeat(3, var(--btn-size));
+  gap: 6px;
+}
+
+.dpad-up {
+  grid-area: 1 / 2 / 2 / 3;
+}
+
+.dpad-left {
+  grid-area: 2 / 1 / 3 / 2;
+}
+
+.dpad-down {
+  grid-area: 3 / 2 / 4 / 3;
+}
+
+.dpad-right {
+  grid-area: 2 / 3 / 3 / 4;
+}
+
+.actions {
+  position: absolute;
+  right: calc(env(safe-area-inset-right, 0px) + 16px);
+  bottom: calc(env(safe-area-inset-bottom, 0px) + 16px);
+  display: flex;
+  align-items: flex-end;
+  gap: 18px;
+}
+
+.btn.round {
+  width: var(--round-size);
+  height: var(--round-size);
+  border-radius: 50%;
+  font-size: 28px;
+}
+
+#btn-b {
+  margin-bottom: 26px;
+}
+
+@media (max-height: 520px) {
+  :root {
+    --btn-size: 72px;
+    --round-size: 80px;
+  }
+}

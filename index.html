@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="id">
+  <head>
+    <meta charset="utf-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover"
+    />
+    <title>Bintang Rimba</title>
+    <link rel="stylesheet" href="./src/style.css" />
+  </head>
+  <body>
+    <div id="app">
+      <canvas id="stage" width="1280" height="720"></canvas>
+
+      <div id="ui">
+        <div class="dpad">
+          <button class="btn dpad-up" type="button" data-action="up" aria-label="Atas">&#9650;</button>
+          <button class="btn dpad-left" type="button" data-action="left" aria-label="Kiri">&#9664;</button>
+          <button class="btn dpad-down" type="button" data-action="down" aria-label="Bawah">&#9660;</button>
+          <button class="btn dpad-right" type="button" data-action="right" aria-label="Kanan">&#9654;</button>
+        </div>
+
+        <div class="actions">
+          <button class="btn round" type="button" id="btn-b" data-action="run" aria-label="Lari">B</button>
+          <button class="btn round" type="button" id="btn-a" data-action="jump" aria-label="Lompat">A</button>
+        </div>
+      </div>
+    </div>
+
+    <script type="module" src="./src/main.js"></script>
+  </body>
+</html>
