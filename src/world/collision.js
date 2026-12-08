@@ -12,6 +12,7 @@ function overlaps(a, b) {
 function stepX(body, dx, world) {
   body.x += dx;
   for (const solid of world.solids) {
+    if (solid.gone) continue;
     if (!overlaps(body, solid)) continue;
     if (dx > 0) {
       body.x = solid.x - body.w;
@@ -29,6 +30,7 @@ function stepY(body, dy, world) {
   body.y += dy;
 
   for (const solid of world.solids) {
+    if (solid.gone) continue;
     if (!overlaps(body, solid)) continue;
     if (dy > 0) {
       body.y = solid.y - body.h;
@@ -41,15 +43,19 @@ function stepY(body, dy, world) {
     body.vy = 0;
   }
 
-  // Platform one-way: hanya mendarat dari atas.
-  if (dy > 0) {
-    for (const platform of world.platforms) {
-      if (!overlaps(body, platform)) continue;
-      if (previousBottom <= platform.y + 0.5) {
-        body.y = platform.y - body.h;
+  // Pijakan one-way: hanya mendarat dari atas. Dilewati saat entity sedang
+  // menjatuhkan diri (ignorePijakan, dipakai tombol turun) atau pijakan
+  // rapuh yang sudah hancur.
+  if (dy > 0 && !body.ignorePijakan) {
+    for (const pijakan of world.pijakan) {
+      if (pijakan.gone) continue;
+      if (!overlaps(body, pijakan)) continue;
+      if (previousBottom <= pijakan.y + 0.5) {
+        body.y = pijakan.y - body.h;
         body.vy = 0;
         body.onGround = true;
-        body.hits.push({ side: 'top', target: platform });
+        body.onOneWay = true;
+        body.hits.push({ side: 'top', target: pijakan });
         break;
       }
     }
@@ -63,6 +69,7 @@ function stepY(body, dy, world) {
 export function moveBody(body, world, dt) {
   body.hits.length = 0;
   body.onGround = false;
+  body.onOneWay = false;
 
   const dx = body.vx * dt;
   const dy = body.vy * dt;
@@ -90,7 +97,13 @@ export function isGroundAt(world, x, y, tolerance = 4) {
     y >= rect.y - tolerance &&
     y <= rect.y + tolerance;
 
-  for (const solid of world.solids) if (inside(solid)) return true;
-  for (const platform of world.platforms) if (inside(platform)) return true;
+  for (const solid of world.solids) {
+    if (solid.gone) continue;
+    if (inside(solid)) return true;
+  }
+  for (const pijakan of world.pijakan) {
+    if (pijakan.gone) continue;
+    if (inside(pijakan)) return true;
+  }
   return false;
 }

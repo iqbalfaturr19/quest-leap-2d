@@ -3,7 +3,8 @@ import { defineConfig } from 'vite';
 export default defineConfig({
   base: './',
   server: {
-    host: '127.0.0.1',
+    // 0.0.0.0 supaya dev server juga bisa dibuka dari HP di jaringan yang sama.
+    host: '0.0.0.0',
     port: 5173,
   },
   build: {

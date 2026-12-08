@@ -22,6 +22,17 @@ export function createPlayer(spawn) {
     animTime: 0,
     hits: [],
     landedVy: 0,
+    /** true hanya pada frame lompat dimulai (untuk SFX di main.js). */
+    jumped: false,
+    /** true selama power-up aktif (dipakai render & main). */
+    powered: false,
+    /** true bila kaki sedang menapak pijakan one-way (diisi collision). */
+    onOneWay: false,
+    /** > 0 = pijakan one-way diabaikan (sedang turun). */
+    dropTimer: 0,
+    ignorePijakan: false,
+    /** > 0 = sedang melompat karena kena musuh (tanpa kontrol). */
+    hurtTimer: 0,
 
     reset(x, y) {
       this.x = x;
@@ -38,13 +49,63 @@ export function createPlayer(spawn) {
       this.animTime = 0;
       this.hits.length = 0;
       this.landedVy = 0;
+      this.jumped = false;
+      this.onOneWay = false;
+      this.dropTimer = 0;
+      this.ignorePijakan = false;
+      this.hurtTimer = 0;
+    },
+
+    /** Kena musuh: hanya melompat ke atas, tanpa geser samping. */
+    hurt() {
+      this.hurtTimer = PHYSICS.hurtTime;
+      this.vx = 0;
+      this.vy = PHYSICS.hurtJumpVelocity;
+      this.onGround = false;
+      this.coyoteTimer = 0;
+      this.jumpBufferTimer = 0;
+      this.jumpCutArmed = false;
+      this.ignorePijakan = false;
+      this.onOneWay = false;
+      this.squash = 0;
+      this.stretch = 0;
+      this.jumped = false;
     },
 
     update(dt, input, world) {
+      this.jumped = false;
+
+      // --- Kena musuh: melompat ke atas tanpa kontrol (animasi) ---
+      if (this.hurtTimer > 0) {
+        this.hurtTimer = Math.max(0, this.hurtTimer - dt);
+        this.ignorePijakan = false;
+        this.onOneWay = false;
+        this.vx = 0;
+
+        this.vy += PHYSICS.gravity * dt;
+        if (this.vy > PHYSICS.maxFall) this.vy = PHYSICS.maxFall;
+
+        this.landedVy = 0;
+        moveBody(this, world, dt);
+        this.animTime += dt;
+        this.w = PLAYER.width;
+        this.h = PLAYER.height;
+        return;
+      }
+
       const direction =
         (input.isDown('right') ? 1 : 0) - (input.isDown('left') ? 1 : 0);
       const jumpHeld = input.isDown('jump');
       const dashHeld = input.isDown('run');
+
+      // --- Turun menembus pijakan melayang (panah bawah) ---
+      if (input.pressed('down') && this.onOneWay && this.dropTimer <= 0) {
+        this.dropTimer = PHYSICS.dropThroughTime;
+        this.onGround = false;
+      }
+      this.dropTimer = Math.max(0, this.dropTimer - dt);
+      this.ignorePijakan = this.dropTimer > 0;
+      this.onOneWay = false;
 
       // --- Horizontal ---
       const maxSpeed = dashHeld ? PHYSICS.dashSpeed : PHYSICS.runSpeed;
@@ -87,6 +148,7 @@ export function createPlayer(spawn) {
         this.jumpBufferTimer = 0;
         this.jumpCutArmed = true;
         this.stretch = PHYSICS.jumpStretch;
+        this.jumped = true;
       }
 
       // --- Variable jump height: potong sekali saat tombol dilepas ---

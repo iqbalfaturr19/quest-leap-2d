@@ -1,7 +1,54 @@
+/* Silkscreen (SIL Open Font License 1.1) — lisensi: public/fonts/OFL.txt. */
+@font-face {
+  font-family: 'Silkscreen';
+  src: url('/fonts/silkscreen-regular.woff2') format('woff2');
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'Silkscreen';
+  src: url('/fonts/silkscreen-bold.woff2') format('woff2');
+  font-weight: 700;
+  font-style: normal;
+  font-display: swap;
+}
+
 :root {
   color-scheme: dark;
-  --btn-size: 80px;
-  --round-size: 90px;
+  /* --ui-scale diisi main.js (tinggi panggung / 720). HUD dan tombol sentuh
+     ikut mengecil saat panggung pendek, misal HP landscape 852x393. */
+  --ui-scale: 1;
+  --btn-size: max(40px, calc(80px * var(--ui-scale)));
+  --round-size: max(46px, calc(90px * var(--ui-scale)));
+
+  /* Palet pixel: hijau lumut + krem + emas, senada tile Kenney. */
+  --ink: #0a100c;
+  --ink-soft: #101a13;
+  --panel: #17251b;
+  --panel-2: #1e3324;
+  --panel-3: #2a4633;
+  --bevel: #4a7050;
+  --cream: #f6ecd2;
+  --gold: #ffd23f;
+  --gold-dark: #b8891a;
+  --green: #7fd08a;
+  --drop: 4px 4px 0 rgba(4, 8, 6, 0.6);
+  --bevel-in: inset 3px 3px 0 rgba(255, 255, 255, 0.14),
+    inset -3px -3px 0 rgba(0, 0, 0, 0.35);
+  --pixel-font: 'Silkscreen', 'Segoe UI Symbol', ui-monospace, monospace;
+
+  /* Menu (lobby, pause, hasil): kertas krem terang, bukan hijau lumut. */
+  --menu-bg: #fffdf2;
+  --menu-bg-2: #f6efdb;
+  --menu-bg-3: #eaf7d9;
+  --menu-line: #6b4a2a;
+  --menu-text: #40321f;
+  --menu-muted: #7a6a52;
+  --menu-title: #2f7d4f;
+  --menu-accent: #b0500f;
+  --menu-gold: #f4b53f;
 }
 
 * {
@@ -13,8 +60,9 @@ body {
   margin: 0;
   height: 100%;
   overflow: hidden;
-  background: #0d1418;
-  font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  background: var(--ink);
+  font-family: var(--pixel-font);
+  color: var(--cream);
   touch-action: none;
   user-select: none;
   -webkit-user-select: none;
@@ -30,17 +78,94 @@ body {
   justify-content: center;
 }
 
+/* Canvas di-scale browser: tanpa penghalusan supaya tile tetap kotak-kotak. */
 #stage {
   display: block;
   background: #7ec8e3;
   touch-action: none;
+  image-rendering: pixelated;
+  image-rendering: crisp-edges;
 }
 
+/* UI menempel ke kotak canvas (bukan viewport) agar tetap sejajar saat
+   letterbox muncul di layar HP landscape. Nilai --stage-* diisi main.js. */
 #ui {
   position: absolute;
-  inset: 0;
+  left: var(--stage-left, 0px);
+  top: var(--stage-top, 0px);
+  width: var(--stage-width, 100%);
+  height: var(--stage-height, 100%);
   pointer-events: none;
 }
+
+/* ---------------------------------------------------------------- HUD ---- */
+
+.hud {
+  position: absolute;
+  top: calc(env(safe-area-inset-top, 0px) + 14px * var(--ui-scale));
+  left: calc(env(safe-area-inset-left, 0px) + 16px * var(--ui-scale));
+  right: calc(env(safe-area-inset-right, 0px) + 16px * var(--ui-scale));
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: calc(12px * var(--ui-scale));
+  transition: opacity 160ms linear;
+}
+
+.hud.is-hidden {
+  opacity: 0;
+  pointer-events: none;
+}
+
+.hud-group {
+  display: flex;
+  align-items: center;
+  gap: calc(8px * var(--ui-scale));
+}
+
+.hud-item {
+  display: flex;
+  align-items: center;
+  gap: calc(6px * var(--ui-scale));
+  padding: calc(5px * var(--ui-scale)) calc(9px * var(--ui-scale));
+  border-radius: 0;
+  border: max(1px, calc(2px * var(--ui-scale))) solid var(--ink);
+  background: rgba(16, 30, 22, 0.82);
+  box-shadow: var(--bevel-in), 3px 3px 0 rgba(4, 8, 6, 0.45);
+  color: var(--cream);
+  font-family: var(--pixel-font);
+  /* Batas bawah 10px: tetap terbaca walau panggungnya cuma 393 px tinggi. */
+  font-size: max(10px, calc(15px * var(--ui-scale)));
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0;
+  line-height: 1.2;
+  text-shadow: 2px 2px 0 rgba(0, 0, 0, 0.55);
+}
+
+.hud-skull {
+  font-size: max(9px, calc(13px * var(--ui-scale)));
+  line-height: 1;
+  color: #dfe9df;
+}
+
+.hud-star {
+  color: var(--gold);
+  font-size: max(9px, calc(13px * var(--ui-scale)));
+}
+
+.hud-timer.is-warning {
+  color: #ff8f7a;
+  animation: hud-warn 1s steps(2, end) infinite;
+}
+
+@keyframes hud-warn {
+  50% {
+    opacity: 0.5;
+  }
+}
+
+/* -------------------------------------------------------------- Tombol --- */
 
 .btn {
   pointer-events: auto;
@@ -51,33 +176,47 @@ body {
   align-items: center;
   justify-content: center;
   padding: 0;
-  border: 2px solid rgba(255, 255, 255, 0.55);
-  border-radius: 18px;
-  background: rgba(18, 36, 44, 0.35);
-  color: rgba(255, 255, 255, 0.9);
-  font-family: inherit;
-  font-size: 22px;
+  border: max(2px, calc(3px * var(--ui-scale))) solid var(--ink);
+  border-radius: 0;
+  background: rgba(22, 40, 30, 0.72);
+  box-shadow: var(--bevel-in), var(--drop);
+  color: var(--cream);
+  font-family: var(--pixel-font);
+  font-size: max(12px, calc(22px * var(--ui-scale)));
   font-weight: 700;
   line-height: 1;
-  text-shadow: 0 2px 0 rgba(0, 0, 0, 0.35);
-  backdrop-filter: blur(2px);
-  transition: background 90ms linear, transform 90ms ease-out;
+  text-shadow: 2px 2px 0 rgba(0, 0, 0, 0.5);
+  transition: background 90ms steps(2, end), transform 60ms steps(2, end);
 }
 
 .btn.is-active {
-  background: rgba(247, 201, 72, 0.55);
-  border-color: rgba(255, 255, 255, 0.9);
-  transform: scale(0.96);
+  background: var(--gold-dark);
+  color: var(--ink);
+  text-shadow: none;
+  transform: translate(2px, 2px);
+  box-shadow: var(--bevel-in);
+}
+
+.btn.mute {
+  width: max(34px, calc(44px * var(--ui-scale)));
+  height: max(34px, calc(44px * var(--ui-scale)));
+  border-radius: 0;
+  font-size: max(11px, calc(17px * var(--ui-scale)));
+}
+
+.btn.mute[data-muted='true'] {
+  background: rgba(10, 16, 12, 0.85);
+  color: rgba(246, 236, 210, 0.45);
 }
 
 .dpad {
   position: absolute;
-  left: calc(env(safe-area-inset-left, 0px) + 16px);
-  bottom: calc(env(safe-area-inset-bottom, 0px) + 16px);
+  left: calc(env(safe-area-inset-left, 0px) + 16px * var(--ui-scale));
+  bottom: calc(env(safe-area-inset-bottom, 0px) + 16px * var(--ui-scale));
   display: grid;
   grid-template-columns: repeat(3, var(--btn-size));
   grid-template-rows: repeat(3, var(--btn-size));
-  gap: 6px;
+  gap: calc(6px * var(--ui-scale));
 }
 
 .dpad-up {
@@ -98,27 +237,529 @@ body {
 
 .actions {
   position: absolute;
-  right: calc(env(safe-area-inset-right, 0px) + 16px);
-  bottom: calc(env(safe-area-inset-bottom, 0px) + 16px);
+  right: calc(env(safe-area-inset-right, 0px) + 16px * var(--ui-scale));
+  bottom: calc(env(safe-area-inset-bottom, 0px) + 16px * var(--ui-scale));
   display: flex;
   align-items: flex-end;
-  gap: 18px;
+  gap: calc(18px * var(--ui-scale));
 }
 
 .btn.round {
   width: var(--round-size);
   height: var(--round-size);
-  border-radius: 50%;
-  font-size: 28px;
+  border-radius: 0;
+  font-size: max(14px, calc(30px * var(--ui-scale)));
 }
 
 #btn-b {
-  margin-bottom: 26px;
+  margin-bottom: calc(26px * var(--ui-scale));
+}
+
+/* -------------------------------------------------------------- Toast ---- */
+
+.toast {
+  position: absolute;
+  left: 50%;
+  top: 18%;
+  transform: translate(-50%, -8px);
+  padding: 8px 16px;
+  border-radius: 0;
+  border: 3px solid var(--ink);
+  background: rgba(20, 38, 28, 0.92);
+  box-shadow: var(--bevel-in), var(--drop);
+  color: var(--gold);
+  font-family: var(--pixel-font);
+  font-size: max(11px, calc(18px * var(--ui-scale)));
+  font-weight: 700;
+  letter-spacing: 1px;
+  text-shadow: 2px 2px 0 rgba(0, 0, 0, 0.55);
+  opacity: 0;
+  transition: opacity 140ms steps(3, end), transform 140ms steps(3, end);
+  pointer-events: none;
+}
+
+.toast.is-visible {
+  opacity: 1;
+  transform: translate(-50%, 0);
+}
+
+/* ----------------------------------------------------------- Narator ---- */
+
+.narrator {
+  position: absolute;
+  left: 50%;
+  bottom: calc(env(safe-area-inset-bottom, 0px) + 22px);
+  width: min(640px, 60%);
+  transform: translate(-50%, 8px);
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  padding: 9px 12px;
+  border-radius: 0;
+  border: 3px solid var(--ink);
+  background: rgba(12, 22, 16, 0.92);
+  box-shadow: var(--bevel-in), var(--drop);
+  color: var(--cream);
+  font-family: var(--pixel-font);
+  font-size: 12.5px;
+  font-style: normal;
+  line-height: 1.6;
+  text-align: left;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 160ms steps(3, end), transform 160ms steps(3, end);
+}
+
+.narrator.is-visible {
+  opacity: 1;
+  transform: translate(-50%, 0);
+}
+
+.narrator-tag {
+  flex: none;
+  margin-top: 2px;
+  padding: 3px 6px;
+  border-radius: 0;
+  border: 2px solid var(--gold-dark);
+  background: rgba(255, 210, 63, 0.16);
+  color: var(--gold);
+  font-size: 8px;
+  font-style: normal;
+  font-weight: 700;
+  letter-spacing: 1px;
+}
+
+/* Layar sempit/pendek: kontrol sentuh memenuhi sudut bawah, jadi narator
+   pindah ke bawah HUD di atas panggung. Aturan lobby versi HP ada di blok
+   paling bawah file ini, supaya menang urutan sumber atas layout desktop. */
+@media (max-width: 900px), (max-height: 560px) {
+  .narrator {
+    top: calc(env(safe-area-inset-top, 0px) + 104px * var(--ui-scale));
+    bottom: auto;
+    width: min(560px, 88%);
+    padding: 7px 10px;
+    font-size: 10px;
+  }
+}
+
+/* -------------------------------------------------------------- Layar ---- */
+
+/* Overlay gelap + garis scanline 2px supaya terasa layar CRT piksel. */
+.screen {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  /* Konten lobby bisa lebih tinggi dari layar: biarkan bisa di-scroll. */
+  overflow-y: auto;
+  padding: calc(env(safe-area-inset-top, 0px) + 20px) 20px
+    calc(env(safe-area-inset-bottom, 0px) + 20px);
+  background:
+    repeating-linear-gradient(
+      0deg,
+      rgba(0, 0, 0, 0.14) 0 2px,
+      rgba(0, 0, 0, 0) 2px 4px
+    ),
+    rgba(7, 14, 10, 0.78);
+  pointer-events: auto;
+  text-align: center;
+}
+
+.screen[hidden] {
+  display: none;
+}
+
+/* Lobby: kerudung hangat sangat tipis, pemandangan piksel tetap terlihat. */
+.screen.is-lobby {
+  background:
+    repeating-linear-gradient(
+      0deg,
+      rgba(0, 0, 0, 0.06) 0 2px,
+      rgba(0, 0, 0, 0) 2px 4px
+    ),
+    rgba(246, 240, 214, 0.1);
+}
+
+/* Lobby: kolom kiri (judul + karakter) dan grid 2x2 kartu ronde di kanan. */
+.screen.is-lobby .screen-card {
+  width: min(1180px, 96%);
+  display: grid;
+  grid-template-columns: 300px minmax(0, 1fr);
+  grid-template-rows: auto auto auto 1fr;
+  column-gap: 24px;
+  row-gap: 8px;
+  align-items: start;
+  text-align: left;
+}
+
+.screen.is-lobby h1 {
+  grid-area: 1 / 1 / 2 / 2;
+  margin-bottom: 0;
+  font-size: 28px;
+}
+
+.screen.is-lobby #screen-desc {
+  grid-area: 2 / 1 / 3 / 2;
+}
+
+.screen.is-lobby .screen-stats {
+  grid-area: 3 / 1 / 4 / 2;
+}
+
+.screen.is-lobby .char-list {
+  grid-area: 4 / 1 / 5 / 2;
+  flex-direction: column;
+  align-items: stretch;
+  justify-content: flex-start;
+  margin-top: 6px;
+}
+
+.screen.is-lobby .stage-list {
+  grid-area: 1 / 2 / 5 / 3;
+}
+
+/* Di lobby kontrol sentuh tidak dipakai: sembunyikan supaya tidak menutupi
+   kartu ronde. Di dalam ronde (layar tertutup) kontrol kembali muncul. */
+body:has(.screen.is-lobby:not([hidden])) .dpad,
+body:has(.screen.is-lobby:not([hidden])) .actions {
+  display: none;
+}
+
+/* Lobby punya 4 kartu ronde: dua kolom supaya thumbnail-nya besar. */
+.screen.is-lobby .stage-list {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  margin-top: 0;
+}
+
+.screen.is-lobby .stage-thumb {
+  aspect-ratio: 16 / 9;
+}
+
+.screen-card {
+  width: min(560px, 94%);
+  /* margin auto = tetap terpusat, tapi tetap bisa di-scroll kalau kepanjangan. */
+  margin: auto;
+  padding: 22px 22px 24px;
+  border-radius: 0;
+  border: 3px solid var(--menu-line);
+  background: var(--menu-bg);
+  box-shadow: 6px 6px 0 rgba(48, 30, 12, 0.32);
+  color: var(--menu-text);
+}
+
+.screen h1 {
+  margin: 0 0 12px;
+  font-family: var(--pixel-font);
+  font-size: 30px;
+  font-weight: 700;
+  letter-spacing: 1px;
+  color: var(--menu-title);
+  text-shadow: 3px 3px 0 rgba(47, 125, 79, 0.16);
+}
+
+.screen p {
+  margin: 0 0 8px;
+  font-size: 11px;
+  line-height: 1.7;
+  color: var(--menu-muted);
+}
+
+.screen p:empty {
+  display: none;
+}
+
+.screen-stats {
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  color: var(--menu-text);
+}
+
+/* Baris pilihan karakter di lobby. */
+.char-list {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
+  margin-top: 16px;
+}
+
+.char-list[hidden] {
+  display: none;
+}
+
+.char-btn {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  padding: 6px 8px 5px;
+  border-radius: 0;
+  border: 3px solid var(--menu-line);
+  background: var(--menu-bg-3);
+  box-shadow: 3px 3px 0 rgba(48, 30, 12, 0.22);
+  color: var(--menu-text);
+  font-family: var(--pixel-font);
+  cursor: pointer;
+  pointer-events: auto;
+  transition: transform 60ms steps(2, end), background 90ms steps(2, end);
+}
+
+.char-btn:hover,
+.char-btn:focus-visible {
+  background: #eef9dd;
+}
+
+.char-btn:active {
+  transform: translate(2px, 2px);
+  box-shadow: none;
+}
+
+.char-btn.is-active {
+  border-color: var(--menu-title);
+  background: #ffffff;
+  box-shadow: 3px 3px 0 rgba(47, 125, 79, 0.28);
+}
+
+/* Di lobby: baris karakter jadi daftar horizontal (sprite kiri, nama kanan). */
+.screen.is-lobby .char-btn {
+  flex-direction: row;
+  justify-content: flex-start;
+  gap: 10px;
+  padding: 4px 8px;
+}
+
+.screen.is-lobby .char-thumb {
+  width: 36px;
+  height: 36px;
+}
+
+.screen.is-lobby .char-name {
+  font-size: 11px;
+  letter-spacing: 0.5px;
+}
+
+/* 24px art x2 = 48px: ukuran piksel tetap bulat, sprite tidak kabur. */
+.char-thumb {
+  width: 48px;
+  height: 48px;
+  image-rendering: pixelated;
+  object-fit: contain;
+}
+
+.char-name {
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: 1px;
+  color: var(--menu-text);
+}
+
+/* Kartu pilihan stage di lobby. */
+.stage-list {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+  margin-top: 16px;
+}
+
+.stage-list[hidden] {
+  display: none;
+}
+
+.stage-btn {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 8px;
+  border-radius: 0;
+  border: 3px solid var(--menu-line);
+  background: var(--menu-bg);
+  box-shadow: 4px 4px 0 rgba(48, 30, 12, 0.22);
+  color: var(--menu-text);
+  font-family: var(--pixel-font);
+  text-align: left;
+  cursor: pointer;
+  pointer-events: auto;
+  transition: transform 60ms steps(2, end), background 90ms steps(2, end);
+}
+
+.stage-btn:hover,
+.stage-btn:focus-visible {
+  background: #fffaf0;
+  border-color: var(--menu-gold);
+}
+
+.stage-btn:active {
+  transform: translate(2px, 2px);
+  box-shadow: none;
+}
+
+.stage-thumb {
+  display: block;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  object-fit: cover;
+  border-radius: 0;
+  border: 3px solid var(--menu-line);
+  background: var(--menu-bg-2);
+}
+
+.stage-num {
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 1px;
+  color: var(--menu-accent);
+}
+
+.stage-name {
+  font-size: 15px;
+  font-weight: 700;
+  letter-spacing: 0;
+  color: var(--menu-text);
+}
+
+.screen-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 10px;
+  margin-top: 16px;
+}
+
+.screen-actions[hidden] {
+  display: none;
+}
+
+.screen-actions .screen-btn {
+  margin-top: 0;
+}
+
+.screen-btn {
+  margin-top: 16px;
+  min-width: 200px;
+  min-height: 58px;
+  padding: 0 22px;
+  border-radius: 0;
+  border: 3px solid var(--menu-line);
+  background: var(--menu-gold);
+  box-shadow: inset 3px 3px 0 rgba(255, 255, 255, 0.4),
+    inset -3px -3px 0 rgba(0, 0, 0, 0.16), 4px 4px 0 rgba(48, 30, 12, 0.28);
+  color: #3a2508;
+  font-family: var(--pixel-font);
+  font-size: 16px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.screen-btn:active {
+  transform: translate(2px, 2px);
+  box-shadow: inset 3px 3px 0 rgba(255, 255, 255, 0.3),
+    inset -3px -3px 0 rgba(0, 0, 0, 0.16);
+}
+
+@media (max-width: 560px) {
+  .stage-list,
+  .screen.is-lobby .stage-list {
+    grid-template-columns: 1fr;
+  }
 }
 
 @media (max-height: 520px) {
-  :root {
-    --btn-size: 72px;
-    --round-size: 80px;
+  .stage-list {
+    margin-top: 10px;
+    gap: 8px;
+  }
+
+  .stage-btn {
+    min-height: 0;
+    padding: 6px;
+  }
+
+  .stage-name {
+    font-size: 12px;
+  }
+
+  .hud-item {
+    padding: 4px 7px;
+    font-size: 12px;
+  }
+
+  .hud-skull,
+  .hud-star {
+    font-size: 11px;
+  }
+
+  .screen h1 {
+    font-size: 22px;
+  }
+
+  .screen-card {
+    padding: 14px 16px 16px;
+  }
+
+  .screen p {
+    font-size: 9.5px;
+  }
+
+  .char-thumb {
+    width: 40px;
+    height: 40px;
+  }
+
+  .screen-btn {
+    min-height: 50px;
+    font-size: 13px;
+  }
+}
+
+/* --------------------------------------------------- HP / layar pendek ---- */
+/* Sengaja di paling bawah: selektornya sama kuat dengan aturan desktop di
+   atas, jadi urutan sumber yang menentukan. */
+@media (max-width: 900px), (max-height: 560px) {
+  /* Lobby: sidebar (judul + karakter) turun jadi tumpukan di atas daftar ronde. */
+  .screen.is-lobby .screen-card {
+    grid-template-columns: 1fr;
+    grid-template-rows: auto;
+    row-gap: 10px;
+  }
+
+  .screen.is-lobby h1,
+  .screen.is-lobby #screen-desc,
+  .screen.is-lobby .screen-stats,
+  .screen.is-lobby .char-list,
+  .screen.is-lobby .stage-list {
+    grid-area: auto;
+  }
+
+  .screen.is-lobby .char-list {
+    flex-direction: row;
+    flex-wrap: wrap;
+    justify-content: center;
+  }
+
+  /* Daftar ronde: satu ronde satu baris penuh, thumbnail kecil di kiri. */
+  .screen.is-lobby .stage-list {
+    grid-template-columns: 1fr;
+    gap: 8px;
+  }
+
+  .screen.is-lobby .stage-btn {
+    flex-direction: row;
+    align-items: center;
+    justify-content: flex-start;
+    gap: 10px;
+    padding: 6px 8px;
+  }
+
+  .screen.is-lobby .stage-thumb {
+    width: 84px;
+    flex: none;
+    aspect-ratio: 16 / 9;
+    border-width: 2px;
+  }
+
+  .screen.is-lobby .stage-num {
+    font-size: 12px;
+    letter-spacing: 1px;
   }
 }

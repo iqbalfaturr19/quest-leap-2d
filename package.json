@@ -3,7 +3,7 @@
   "private": true,
   "version": "0.1.0",
   "type": "module",
-  "description": "Bintang Rimba - vanilla Canvas 2D side-scrolling platformer (Fase 1)",
+  "description": "Normal Adventure - vanilla Canvas 2D side-scrolling platformer",
   "scripts": {
     "dev": "vite",
     "build": "vite build",

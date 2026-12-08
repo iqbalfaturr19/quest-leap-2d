@@ -6,7 +6,7 @@
       name="viewport"
       content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover"
     />
-    <title>Bintang Rimba</title>
+    <title>Normal Adventure</title>
     <link rel="stylesheet" href="./src/style.css" />
   </head>
   <body>
@@ -14,6 +14,42 @@
       <canvas id="stage" width="1280" height="720"></canvas>
 
       <div id="ui">
+        <div class="hud" id="hud">
+          <div class="hud-group">
+            <div class="hud-item" title="Kematian">
+              <span class="hud-skull" aria-hidden="true">&#9760;</span>
+              <span id="hud-deaths">x00</span>
+            </div>
+            <div class="hud-item">
+              <span id="hud-score">00000</span>
+            </div>
+            <div class="hud-item hud-stage-item">
+              <span id="hud-stage">1 · RIMBA TERANG</span>
+            </div>
+            <div class="hud-item" title="Bintang">
+              <span class="hud-star" aria-hidden="true">&#9733;</span>
+              <span id="hud-stars">x00</span>
+            </div>
+          </div>
+
+          <div class="hud-group">
+            <div class="hud-item hud-timer" id="hud-timer">TIME 120</div>
+            <button class="btn mute" type="button" id="btn-pause" aria-label="Pause">
+              &#10074;&#10074;
+            </button>
+            <button
+              class="btn mute"
+              type="button"
+              id="btn-mute"
+              aria-label="Suara"
+              aria-pressed="false"
+              data-muted="false"
+            >
+              &#128266;
+            </button>
+          </div>
+        </div>
+
         <div class="dpad">
           <button class="btn dpad-up" type="button" data-action="up" aria-label="Atas">&#9650;</button>
           <button class="btn dpad-left" type="button" data-action="left" aria-label="Kiri">&#9664;</button>
@@ -24,6 +60,25 @@
         <div class="actions">
           <button class="btn round" type="button" id="btn-b" data-action="run" aria-label="Lari">B</button>
           <button class="btn round" type="button" id="btn-a" data-action="jump" aria-label="Lompat">A</button>
+        </div>
+
+        <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+        <div class="narrator" id="narrator" role="status" aria-live="polite">
+          <span class="narrator-tag" id="narrator-tag">STEVE</span>
+          <span id="narrator-text"></span>
+        </div>
+
+        <div class="screen" id="screen" hidden>
+          <div class="screen-card">
+            <h1 id="screen-title">Normal Adventure</h1>
+            <p id="screen-desc"></p>
+            <p class="screen-stats" id="screen-stats"></p>
+            <div class="char-list" id="char-list" hidden></div>
+            <div class="stage-list" id="stage-list" hidden></div>
+            <div class="screen-actions" id="screen-actions" hidden></div>
+            <button class="screen-btn" type="button" id="screen-button">Mulai</button>
+          </div>
         </div>
       </div>
     </div>
